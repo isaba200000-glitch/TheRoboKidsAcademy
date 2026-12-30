@@ -1,0 +1,294 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email in ['isaba200000@gmail.com', 'robokidsacademy317@gmail.com'] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrl(url) {
+      return url is string && url.size() <= 500 && (
+        url.size() == 0 ||
+        url.matches('^https://.*') ||
+        url.matches('^http://localhost.*') ||
+        url.matches('^/[a-zA-Z0-9_\\-./]+$')
+      );
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll([
+          'slug', 'name', 'shortDescription', 'description', 'duration',
+          'feeAmount', 'feeBasis', 'teacherName', 'teacherSlug', 'topics',
+          'audience', 'learningApproach', 'imageUrl', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'name', 'shortDescription', 'description', 'duration',
+          'feeAmount', 'feeBasis', 'teacherName', 'teacherSlug', 'topics',
+          'audience', 'learningApproach', 'imageUrl', 'imageCaption', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.shortDescription is string && data.shortDescription.size() >= 10 && data.shortDescription.size() <= 400 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+        data.duration is string && data.duration.size() >= 2 && data.duration.size() <= 80 &&
+        data.feeAmount is string && data.feeAmount.size() >= 1 && data.feeAmount.size() <= 60 &&
+        data.feeBasis in ['unspecified', 'per month', 'one-time', 'per course'] &&
+        data.teacherName is string && data.teacherName.size() >= 2 && data.teacherName.size() <= 100 &&
+        data.teacherSlug is string && data.teacherSlug.size() >= 2 && data.teacherSlug.size() <= 64 && data.teacherSlug.matches('^[a-z0-9-]+$') &&
+        data.topics is list && data.topics.size() >= 1 && data.topics.size() <= 25 && data.topics[0] is string &&
+        data.audience is string && data.audience.size() >= 5 && data.audience.size() <= 500 &&
+        data.learningApproach is string && data.learningApproach.size() >= 5 && data.learningApproach.size() <= 600 &&
+        isSafeUrl(data.imageUrl) &&
+        (!('imageCaption' in data) || (data.imageCaption is string && data.imageCaption.size() <= 200)) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidTeacher(data) {
+      return data.keys().hasAll([
+          'slug', 'name', 'teachingAreas', 'summary', 'bio', 'photoUrl', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'name', 'teachingAreas', 'summary', 'bio', 'photoUrl', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.teachingAreas is list && data.teachingAreas.size() >= 1 && data.teachingAreas.size() <= 10 && data.teachingAreas[0] is string &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1000 &&
+        data.bio is string && data.bio.size() <= 1500 &&
+        isSafeUrl(data.photoUrl) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidFounder(data) {
+      return data.keys().hasAll(['name', 'role', 'bio', 'photoUrl', 'sortOrder', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'role', 'bio', 'photoUrl', 'sortOrder', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 120 &&
+        data.bio is string && data.bio.size() <= 1000 &&
+        isSafeUrl(data.photoUrl) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll([
+          'slug', 'title', 'location', 'dateLabel', 'summary', 'description',
+          'collaborators', 'imageUrl', 'imageStatusNote', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'title', 'location', 'dateLabel', 'summary', 'description',
+          'collaborators', 'imageUrl', 'imageStatusNote', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$') &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 200 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 160 &&
+        data.dateLabel is string && data.dateLabel.size() <= 100 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 400 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 3000 &&
+        data.collaborators is list && data.collaborators.size() <= 10 && (data.collaborators.size() == 0 || data.collaborators[0] is string) &&
+        isSafeUrl(data.imageUrl) &&
+        data.imageStatusNote is string && data.imageStatusNote.size() <= 240 &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'caption', 'imageUrl', 'isIllustrative', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'caption', 'imageUrl', 'isIllustrative', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.category in ['Seminars', 'Robotics', 'Programming', 'Electronics', 'STEM Events', 'Posters'] &&
+        data.caption is string && data.caption.size() <= 400 &&
+        isSafeUrl(data.imageUrl) &&
+        data.isIllustrative is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidOlympiadConfig(data) {
+      return data.keys().hasAll([
+          'eventName', 'subtitle', 'intro', 'individualFee', 'teamFee',
+          'registrationUrl', 'ambassadorUrl', 'clubPartnerUrl', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'eventName', 'subtitle', 'intro', 'individualFee', 'teamFee',
+          'registrationUrl', 'ambassadorUrl', 'clubPartnerUrl', 'updatedAt'
+        ]) &&
+        data.eventName is string && data.eventName.size() >= 3 && data.eventName.size() <= 160 &&
+        data.subtitle is string && data.subtitle.size() <= 240 &&
+        data.intro is string && data.intro.size() >= 10 && data.intro.size() <= 1200 &&
+        data.individualFee is string && data.individualFee.size() <= 100 &&
+        data.teamFee is string && data.teamFee.size() <= 200 &&
+        isSafeUrl(data.registrationUrl) &&
+        isSafeUrl(data.ambassadorUrl) &&
+        isSafeUrl(data.clubPartnerUrl) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidContactConfig(data) {
+      return data.keys().hasAll(['whatsappDisplay', 'whatsappNumber', 'email', 'officeAddress', 'updatedAt']) &&
+        data.keys().hasOnly(['whatsappDisplay', 'whatsappNumber', 'email', 'officeAddress', 'updatedAt']) &&
+        data.whatsappDisplay is string && data.whatsappDisplay.size() >= 6 && data.whatsappDisplay.size() <= 40 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20 && data.whatsappNumber.matches('^[0-9]+$') &&
+        data.email is string && data.email.size() <= 120 &&
+        data.officeAddress is string && data.officeAddress.size() <= 300 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll(['enquiryType', 'name', 'contact', 'course', 'message', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['enquiryType', 'name', 'contact', 'course', 'message', 'status', 'createdAt']) &&
+        data.enquiryType in ['course', 'general', 'partnership'] &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 140 &&
+        data.course is string && data.course.size() <= 120 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+        data.status in ['new', 'reviewed', 'resolved'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'addedAt']) &&
+        data.keys().hasOnly(['email', 'addedAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.addedAt == request.time;
+    }
+
+    match /courses/{courseId} {
+      allow list: if true;
+      allow get: if isValidId(courseId);
+      allow create: if isAdmin() && isValidId(courseId) && isValidCourse(incoming());
+      allow update: if isAdmin() && isValidId(courseId) && isValidCourse(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'shortDescription', 'description', 'duration',
+          'feeAmount', 'feeBasis', 'teacherName', 'teacherSlug', 'topics',
+          'audience', 'learningApproach', 'imageUrl', 'imageCaption', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(courseId);
+    }
+
+    match /teachers/{teacherId} {
+      allow list: if true;
+      allow get: if isValidId(teacherId);
+      allow create: if isAdmin() && isValidId(teacherId) && isValidTeacher(incoming());
+      allow update: if isAdmin() && isValidId(teacherId) && isValidTeacher(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'teachingAreas', 'summary', 'bio', 'photoUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(teacherId);
+    }
+
+    match /founders/{founderId} {
+      allow list: if true;
+      allow get: if isValidId(founderId);
+      allow create: if isAdmin() && isValidId(founderId) && isValidFounder(incoming());
+      allow update: if isAdmin() && isValidId(founderId) && isValidFounder(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'bio', 'photoUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(founderId);
+    }
+
+    match /events/{eventId} {
+      allow list: if true;
+      allow get: if isValidId(eventId);
+      allow create: if isAdmin() && isValidId(eventId) && isValidEvent(incoming());
+      allow update: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'location', 'dateLabel', 'summary', 'description',
+          'collaborators', 'imageUrl', 'imageStatusNote', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /gallery/{itemId} {
+      allow list: if true;
+      allow get: if isValidId(itemId);
+      allow create: if isAdmin() && isValidId(itemId) && isValidGalleryItem(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidGalleryItem(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'caption', 'imageUrl', 'isIllustrative', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /olympiadConfig/{configId} {
+      allow list: if true;
+      allow get: if isValidId(configId);
+      allow create: if isAdmin() && isValidId(configId) && isValidOlympiadConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && isValidOlympiadConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'eventName', 'subtitle', 'intro', 'individualFee', 'teamFee',
+          'registrationUrl', 'ambassadorUrl', 'clubPartnerUrl', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /contactConfig/{configId} {
+      allow list: if true;
+      allow get: if isValidId(configId);
+      allow create: if isAdmin() && isValidId(configId) && isValidContactConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && isValidContactConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappDisplay', 'whatsappNumber', 'email', 'officeAddress', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // PII-isolated enquiries collection
+    match /enquiries/{enquiryId} {
+      allow create: if isValidId(enquiryId) && isValidEnquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow update: if isAdmin() && isValidId(enquiryId) && isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Admin directory
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

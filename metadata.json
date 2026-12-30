@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Robo Kids Academy",
+  "description": "Official website for Robo Kids Academy — structured, practical education in Robotics, Electronics, Python Programming, C++ Programming, seminars, and STEM Olympiad 2027.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "Structured technology course offered by Robo Kids Academy.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "duration": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "feeAmount": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "feeBasis": { "type": "string", "enum": ["unspecified", "per month", "one-time", "per course"] },
+        "teacherName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "teacherSlug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "topics": { "type": "array", "maxLength": 25 },
+        "audience": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "learningApproach": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imageCaption": { "type": "string", "maxLength": 200 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "shortDescription", "description", "duration", "feeAmount", "feeBasis", "teacherName", "teacherSlug", "topics", "audience", "learningApproach", "imageUrl", "sortOrder", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Instructor profile at Robo Kids Academy.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "teachingAreas": { "type": "array", "maxLength": 10 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "bio": { "type": "string", "maxLength": 1500 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "teachingAreas", "summary", "bio", "photoUrl", "sortOrder", "updatedAt"]
+    },
+    "EventItem": {
+      "title": "EventItem",
+      "description": "Seminar, workshop, or educational event hosted or co-hosted by Robo Kids Academy.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "dateLabel": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "collaborators": { "type": "array", "maxLength": 10 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imageStatusNote": { "type": "string", "maxLength": 240 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "location", "dateLabel", "summary", "description", "collaborators", "imageUrl", "imageStatusNote", "sortOrder", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Authentic photograph or visual showcase entry in the Robo Kids Academy gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Seminars", "Robotics", "Programming", "Electronics", "STEM Events"] },
+        "caption": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isIllustrative": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "caption", "imageUrl", "isIllustrative", "sortOrder", "updatedAt"]
+    },
+    "OlympiadConfig": {
+      "title": "OlympiadConfig",
+      "description": "STEM Olympiad Season 2 2027 details and registration URLs.",
+      "type": "object",
+      "properties": {
+        "eventName": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "intro": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "individualFee": { "type": "string", "maxLength": 100 },
+        "teamFee": { "type": "string", "maxLength": 200 },
+        "registrationUrl": { "type": "string", "maxLength": 500 },
+        "ambassadorUrl": { "type": "string", "maxLength": 500 },
+        "clubPartnerUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventName", "subtitle", "intro", "individualFee", "teamFee", "registrationUrl", "ambassadorUrl", "clubPartnerUrl", "updatedAt"]
+    },
+    "ContactConfig": {
+      "title": "ContactConfig",
+      "description": "Verified academy contact details.",
+      "type": "object",
+      "properties": {
+        "whatsappDisplay": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "officeAddress": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["whatsappDisplay", "whatsappNumber", "email", "officeAddress", "updatedAt"]
+    },
+    "FounderProfile": {
+      "title": "FounderProfile",
+      "description": "Leadership founder entry managed by admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "bio", "photoUrl", "sortOrder", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Course, general, or partnership enquiry submitted from Contact Us.",
+      "type": "object",
+      "properties": {
+        "enquiryType": { "type": "string", "enum": ["course", "general", "partnership"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contact": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "course": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enquiryType", "name", "contact", "course", "message", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorised administrator UID entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Published course catalogue entries." },
+    "/teachers/{teacherId}": { "schema": { "$ref": "#/entities/Teacher" }, "description": "Academy teacher profiles." },
+    "/founders/{founderId}": { "schema": { "$ref": "#/entities/FounderProfile" }, "description": "Academy founder profiles." },
+    "/events/{eventId}": { "schema": { "$ref": "#/entities/EventItem" }, "description": "Seminars and academy events." },
+    "/gallery/{itemId}": { "schema": { "$ref": "#/entities/GalleryItem" }, "description": "Academy gallery images and entries." },
+    "/olympiadConfig/{configId}": { "schema": { "$ref": "#/entities/OlympiadConfig" }, "description": "STEM Olympiad Season 2 2027 config and form URLs." },
+    "/contactConfig/{configId}": { "schema": { "$ref": "#/entities/ContactConfig" }, "description": "Verified academy contact information." },
+    "/enquiries/{enquiryId}": { "schema": { "$ref": "#/entities/Enquiry" }, "description": "Submitted contact, course, and partnership enquiries (PII isolated)." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authorised CMS administrator records." }
+  }
+}
