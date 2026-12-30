@@ -29,10 +29,9 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerified() && (
-        request.auth.token.email in ['isaba200000@gmail.com', 'robokidsacademy317@gmail.com'] ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerified() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() in ['isaba200000@gmail.com', 'robokidsacademy317@gmail.com'];
     }
 
     function isSafeUrl(url) {
@@ -181,13 +180,6 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
-    function isValidAdminRecord(data) {
-      return data.keys().hasAll(['email', 'addedAt']) &&
-        data.keys().hasOnly(['email', 'addedAt']) &&
-        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
-        data.addedAt == request.time;
-    }
-
     match /courses/{courseId} {
       allow list: if true;
       allow get: if isValidId(courseId);
@@ -282,13 +274,9 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(enquiryId);
     }
 
-    // Admin directory
+    // Locked down: admin access is restricted strictly to the allowlisted emails in isAdmin().
     match /admins/{adminUid} {
-      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
-      allow list: if isAdmin();
-      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming());
-      allow update: if false;
-      allow delete: if isAdmin() && isValidId(adminUid);
+      allow read, write: if false;
     }
   }
 }

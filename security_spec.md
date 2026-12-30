@@ -6,7 +6,7 @@
 3. Every document ID validated with `isValidId(id)` matching `^[a-zA-Z0-9_-]+$` and `<= 128` chars.
 4. No document may carry undeclared shadow fields (`hasAll` + `hasOnly` on create, `affectedKeys().hasOnly(...)` on update).
 5. All string fields carry explicit `.size()` bounds; all URL fields accept only safe relative asset paths or `http(s)://` URLs (never `javascript:`).
-6. Admin privilege checks require `request.auth.token.email_verified == true` for the bootstrapped admin email `isaba200000@gmail.com` or an entry in `/admins/{uid}`.
+6. Admin privilege checks require `request.auth.token.email_verified == true` and a lowercase match against the strict admin allowlist (`isaba200000@gmail.com`, `robokidsacademy317@gmail.com`). The `/admins/{uid}` collection is fully locked down (`allow read, write: if false;`).
 
 ## 2. "Dirty Dozen" Adversarial Payloads
 1. Unauthenticated `update` on `/courses/robotics` → PERMISSION_DENIED.

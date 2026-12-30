@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { Database, LogOut, ShieldCheck } from 'lucide-react';
-import { auth, googleProvider } from '../firebase';
+import { auth, googleProvider, isAllowedAdminEmail } from '../firebase';
 import { useAcademy } from '../context/AcademyContext';
 import { publishDefaultContentToFirestore } from '../services/academyService';
 import { CoursesEditor } from '../components/admin/CoursesEditor';
@@ -12,7 +12,15 @@ import { EnquiriesInbox } from '../components/admin/EnquiriesInbox';
 type AdminTab = 'courses' | 'people' | 'olympiad' | 'enquiries';
 
 export function AdminPage() {
-  const { content, refreshContent, user, authReady, isAdmin } = useAcademy();
+  const {
+    content,
+    refreshContent,
+    user,
+    authReady,
+    isAdmin,
+    authDeniedMessage,
+    clearAuthDeniedMessage,
+  } = useAcademy();
   const [tab, setTab] = useState<AdminTab>('courses');
   const [authError, setAuthError] = useState('');
   const [syncMessage, setSyncMessage] = useState('');
@@ -20,8 +28,15 @@ export function AdminPage() {
 
   async function handleSignIn() {
     setAuthError('');
+    clearAuthDeniedMessage();
     try {
-      await signInWithPopup(auth, googleProvider);
+      const credential = await signInWithPopup(auth, googleProvider);
+      if (!isAllowedAdminEmail(credential.user.email, Boolean(credential.user.emailVerified))) {
+        await signOut(auth);
+        setAuthError(
+          'Access denied. Only an authorised Robo Kids Academy Gmail account can access the administrator login.'
+        );
+      }
     } catch {
       setAuthError('Sign-in was cancelled or blocked by the browser popup blocker.');
     }
@@ -60,9 +75,9 @@ export function AdminPage() {
           <p className="mt-2 text-sm text-[#26354D] leading-relaxed">
             Sign in with an authorised Google account to update courses, fees, teachers, events, gallery photos, STEM Olympiad URLs, and review student enquiries.
           </p>
-          {authError && (
+          {(authError || authDeniedMessage) && (
             <p role="alert" className="mt-4 text-xs text-red-700 bg-red-50 border border-red-200 rounded-md p-3">
-              {authError}
+              {authError || authDeniedMessage}
             </p>
           )}
           <button
@@ -104,6 +119,9 @@ export function AdminPage() {
         <div>
           <p className="text-xs font-semibold text-[#846326] mb-1">Content Management System</p>
           <h1 className="text-3xl font-bold text-[#101C35]">Robo Kids Academy Admin</h1>
+          {user.email && (
+            <p className="mt-1 text-xs text-[#26354D]">Signed in as {user.email}</p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button

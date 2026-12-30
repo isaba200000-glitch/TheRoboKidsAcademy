@@ -12,7 +12,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { BOOTSTRAPPED_ADMIN_EMAILS, db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, isAllowedAdminEmail, OperationType } from '../firebase';
 import { DEFAULT_ACADEMY_CONTENT } from '../data/defaultContent';
 import type {
   AcademyContent,
@@ -137,16 +137,12 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<string> {
   }
 }
 
-export async function checkIsAdminUser(uid: string, email: string | null | undefined, emailVerified: boolean): Promise<boolean> {
-  if (!emailVerified || !email) return false;
-  const normalized = email.trim().toLowerCase();
-  if ((BOOTSTRAPPED_ADMIN_EMAILS as readonly string[]).includes(normalized)) return true;
-  try {
-    const snap = await getDoc(doc(db, 'admins', uid));
-    return snap.exists();
-  } catch {
-    return false;
-  }
+export async function checkIsAdminUser(
+  _uid: string,
+  email: string | null | undefined,
+  emailVerified: boolean
+): Promise<boolean> {
+  return isAllowedAdminEmail(email, emailVerified);
 }
 
 export async function publishDefaultContentToFirestore(): Promise<void> {

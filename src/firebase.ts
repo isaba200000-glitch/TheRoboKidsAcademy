@@ -7,12 +7,21 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'isaba200000@gmail.com';
 export const BOOTSTRAPPED_ADMIN_EMAILS = [
   'isaba200000@gmail.com',
   'robokidsacademy317@gmail.com',
 ] as const;
+
+export function isAllowedAdminEmail(
+  email: string | null | undefined,
+  emailVerified: boolean
+): boolean {
+  if (!emailVerified || typeof email !== 'string') return false;
+  const normalized = email.trim().toLowerCase();
+  return (BOOTSTRAPPED_ADMIN_EMAILS as readonly string[]).includes(normalized);
+}
 
 export enum OperationType {
   CREATE = 'create',
